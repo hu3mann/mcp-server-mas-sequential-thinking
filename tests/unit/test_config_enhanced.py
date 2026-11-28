@@ -125,7 +125,7 @@ class TestGitHubProvider:
     @pytest.mark.parametrize(
         "valid_token",
         [
-            "ghp_1234567890123456789012345678901234567890",  # Classic PAT (40 chars)
+            "ghp_123456789012345678901234567890123456",  # Classic PAT (40 chars)
             "github_pat_11ABCDEFG0123456789_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",
             "gho_16C7e42F292c6912E7710c838347Ae178B4a",  # OAuth token
             "ghu_16C7e42F292c6912E7710c838347Ae178B4a",  # User-to-server token
@@ -163,7 +163,7 @@ class TestGitHubProvider:
     def test_github_provider_base_url(self):
         """Test that GitHub provider uses correct base URL."""
         with MockEnvironment(
-            {"GITHUB_TOKEN": "ghp_1234567890123456789012345678901234567890"}
+            {"GITHUB_TOKEN": "ghp_123456789012345678901234567890123456"}
         ):
             provider = GitHubOpenAI()
             assert provider.base_url == "https://models.github.ai/inference"

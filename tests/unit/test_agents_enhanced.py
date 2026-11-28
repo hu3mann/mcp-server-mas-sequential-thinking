@@ -8,6 +8,9 @@ from agno.tools.thinking import ThinkingTools
 from agno.tools.exa import ExaTools
 
 
+pytestmark = pytest.mark.usefixtures("mock_env_vars")
+
+
 class TestAgentCapability:
     """Test AgentCapability dataclass functionality."""
 
@@ -148,7 +151,7 @@ class TestAgentFactory:
         mock_model = MagicMock()
 
         agent = AgentFactory.create_agent(
-            "planner", mock_model, show_model=True, debug=True
+            "planner", mock_model, debug_mode=True, show_tool_calls=False
         )
 
         # Agent should be created successfully with additional parameters

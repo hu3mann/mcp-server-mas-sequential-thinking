@@ -24,6 +24,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest",
+    "hypothesis",
     "black",
     "isort",
     "mypy",
@@ -42,4 +43,5 @@ include = ["main.py"]
 [dependency-groups]
 dev = [
     "pytest>=8.4.1",
+    "hypothesis",
 ]
