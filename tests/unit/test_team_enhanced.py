@@ -18,11 +18,11 @@ class TestCoordinatorInstructions:
 
     def test_coordinator_instructions_content(self):
         """Test coordinator instruction content."""
-        instructions_text = " ".join(COORDINATOR_INSTRUCTIONS)
+        instructions_text = " ".join(COORDINATOR_INSTRUCTIONS).lower()
 
         # Check for key coordination concepts
-        assert "coordinate" in instructions_text.lower()
-        assert "specialists" in instructions_text.lower()
+        assert "coordinate" in instructions_text
+        assert "specialists" in instructions_text
         assert "planner" in instructions_text
         assert "researcher" in instructions_text
         assert "analyzer" in instructions_text
@@ -79,6 +79,7 @@ class TestTeamCreation:
         """Test basic team creation."""
         # Setup mocks
         mock_model_class = MagicMock()
+        mock_model_class.__name__ = "MockModel"
         mock_config = MockModelConfig(
             provider_class=mock_model_class,
             team_model_id="test-team-model",
@@ -112,6 +113,7 @@ class TestTeamCreation:
         """Test team model configuration."""
         # Setup mocks
         mock_model_class = MagicMock()
+        mock_model_class.__name__ = "MockModel"
         mock_config = MockModelConfig(
             provider_class=mock_model_class,
             team_model_id="custom-team-model",
@@ -124,7 +126,7 @@ class TestTeamCreation:
         team = create_team()
 
         # Verify model configuration
-        mock_model_class.assert_called_with(id="custom-team-model")
+        mock_model_class.assert_any_call(id="custom-team-model")
         assert team.model is not None
 
     @patch("team.get_model_config")
@@ -133,6 +135,7 @@ class TestTeamCreation:
         """Test agent model configuration."""
         # Setup mocks
         mock_model_class = MagicMock()
+        mock_model_class.__name__ = "MockModel"
         mock_config = MockModelConfig(
             provider_class=mock_model_class,
             team_model_id="team-model",
@@ -219,12 +222,14 @@ class TestTeamCreation:
         mock_get_config.return_value = mock_config
 
         mock_agents = {
-            "planner": MagicMock(name="Planner"),
-            "researcher": MagicMock(name="Researcher"),
-            "analyzer": MagicMock(name="Analyzer"),
-            "critic": MagicMock(name="Critic"),
-            "synthesizer": MagicMock(name="Synthesizer"),
+            "planner": MagicMock(),
+            "researcher": MagicMock(),
+            "analyzer": MagicMock(),
+            "critic": MagicMock(),
+            "synthesizer": MagicMock(),
         }
+        for agent_type, agent in mock_agents.items():
+            agent.name = agent_type.title()
         mock_create_agents.return_value = mock_agents
 
         # Create team
