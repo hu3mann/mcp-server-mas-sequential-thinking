@@ -5,6 +5,7 @@ from unittest.mock import patch, MagicMock
 
 from team import create_team, COORDINATOR_INSTRUCTIONS
 from agno.team.team import Team
+from agno.models.base import Model
 from tests.helpers.mocks import MockModelConfig
 
 
@@ -78,7 +79,7 @@ class TestTeamCreation:
     def test_create_team_basic(self, mock_create_agents, mock_get_config):
         """Test basic team creation."""
         # Setup mocks
-        mock_model_class = MagicMock()
+        mock_model_class = MagicMock(return_value=MagicMock(spec=Model))
         mock_model_class.__name__ = "MockModel"
         mock_config = MockModelConfig(
             provider_class=mock_model_class,
@@ -112,7 +113,7 @@ class TestTeamCreation:
     def test_team_model_configuration(self, mock_create_agents, mock_get_config):
         """Test team model configuration."""
         # Setup mocks
-        mock_model_class = MagicMock()
+        mock_model_class = MagicMock(return_value=MagicMock(spec=Model))
         mock_model_class.__name__ = "MockModel"
         mock_config = MockModelConfig(
             provider_class=mock_model_class,
@@ -134,7 +135,7 @@ class TestTeamCreation:
     def test_agent_model_configuration(self, mock_create_agents, mock_get_config):
         """Test agent model configuration."""
         # Setup mocks
-        mock_model_class = MagicMock()
+        mock_model_class = MagicMock(return_value=MagicMock(spec=Model))
         mock_model_class.__name__ = "MockModel"
         mock_config = MockModelConfig(
             provider_class=mock_model_class,
@@ -166,8 +167,7 @@ class TestTeamCreation:
         team = create_team()
 
         # Verify success criteria
-        assert len(team.success_criteria) == 3
-        criteria_text = " ".join(team.success_criteria)
+        criteria_text = team.additional_context
         assert "delegate" in criteria_text.lower()
         assert "synthesize" in criteria_text.lower()
         assert "recommend" in criteria_text.lower()
@@ -185,10 +185,10 @@ class TestTeamCreation:
         team = create_team()
 
         # Verify configuration flags
-        assert team.enable_agentic_context is False
+        assert team.enable_agentic_state is False
         assert team.share_member_interactions is False
         assert team.markdown is True
-        assert team.add_datetime_to_instructions is True
+        assert team.add_datetime_to_context is True
 
     @patch("team.get_model_config")
     @patch("team.create_all_agents")
@@ -198,7 +198,7 @@ class TestTeamCreation:
     ):
         """Test team creation logging."""
         # Setup mocks
-        mock_model_class = MagicMock()
+        mock_model_class = MagicMock(return_value=MagicMock(spec=Model))
         mock_model_class.__name__ = "TestModel"
         mock_config = MockModelConfig(provider_class=mock_model_class)
         mock_get_config.return_value = mock_config
@@ -279,7 +279,7 @@ class TestTeamCreation:
 
         for provider_name, team_model, agent_model in providers:
             # Setup mock for this provider
-            mock_model_class = MagicMock()
+            mock_model_class = MagicMock(return_value=MagicMock(spec=Model))
             mock_model_class.__name__ = provider_name
             mock_config = MockModelConfig(
                 provider_class=mock_model_class,

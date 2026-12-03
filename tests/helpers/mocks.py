@@ -1,6 +1,7 @@
 """Mock objects and utilities for testing the MCP Sequential Thinking Server."""
 
 from unittest.mock import MagicMock
+from agno.models.base import Model
 from typing import Dict, Optional
 
 
@@ -82,7 +83,7 @@ class MockModelConfig:
         agent_model_id: str = "test-agent-model",
         api_key: str = "test-key",
     ):
-        self.provider_class = provider_class or MagicMock
+        self.provider_class = provider_class or (lambda **kwargs: MagicMock(spec=Model))
         self.team_model_id = team_model_id
         self.agent_model_id = agent_model_id
         self.api_key = api_key

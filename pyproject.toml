@@ -9,11 +9,11 @@ authors = [
     { name = "Alain Ivars", email = "alainivars@gmail.com" },
 ]
 dependencies = [
-    "agno>=0.2.4",
+    "agno>=2.6.6,<3",
     "asyncio",
     "exa-py",
     "python-dotenv",
-    "mcp",
+    "mcp>=1.30.0,<2",
     "groq",
     "ollama",
     "openrouter",

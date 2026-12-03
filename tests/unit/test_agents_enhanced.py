@@ -2,9 +2,10 @@
 
 import pytest
 from unittest.mock import MagicMock
+from agno.models.base import Model
 
 from agents import AgentFactory, AgentCapability, create_agent, create_all_agents
-from agno.tools.thinking import ThinkingTools
+from agents import ThinkingTools
 from agno.tools.exa import ExaTools
 
 
@@ -116,7 +117,7 @@ class TestAgentFactory:
 
     def test_create_agent_valid_type(self):
         """Test creating agents with valid types."""
-        mock_model = MagicMock()
+        mock_model = MagicMock(spec=Model)
 
         for agent_type in AgentFactory.CAPABILITIES.keys():
             agent = AgentFactory.create_agent(agent_type, mock_model)
@@ -127,14 +128,14 @@ class TestAgentFactory:
 
     def test_create_agent_invalid_type(self):
         """Test creating agent with invalid type."""
-        mock_model = MagicMock()
+        mock_model = MagicMock(spec=Model)
 
         with pytest.raises(ValueError, match="Unknown agent type: invalid"):
             AgentFactory.create_agent("invalid", mock_model)
 
     def test_create_agent_with_extra_instructions(self):
         """Test creating agent with additional instructions."""
-        mock_model = MagicMock()
+        mock_model = MagicMock(spec=Model)
         extra_instructions = ["Extra instruction 1", "Extra instruction 2"]
 
         agent = AgentFactory.create_agent(
@@ -148,7 +149,7 @@ class TestAgentFactory:
 
     def test_create_agent_with_kwargs(self):
         """Test creating agent with additional kwargs."""
-        mock_model = MagicMock()
+        mock_model = MagicMock(spec=Model)
 
         agent = AgentFactory.create_agent(
             "planner", mock_model, debug_mode=True, show_tool_calls=False
@@ -160,7 +161,7 @@ class TestAgentFactory:
 
     def test_create_all_agents(self):
         """Test creating all specialist agents."""
-        mock_model = MagicMock()
+        mock_model = MagicMock(spec=Model)
 
         agents = AgentFactory.create_all_agents(mock_model)
 
@@ -173,7 +174,7 @@ class TestAgentFactory:
 
     def test_agent_tool_instantiation(self):
         """Test that agent tools are properly instantiated."""
-        mock_model = MagicMock()
+        mock_model = MagicMock(spec=Model)
 
         # Test researcher which has multiple tools
         researcher = AgentFactory.create_agent("researcher", mock_model)
@@ -185,7 +186,7 @@ class TestAgentFactory:
 
     def test_agent_configuration_consistency(self):
         """Test that agent configuration is consistent across factory methods."""
-        mock_model = MagicMock()
+        mock_model = MagicMock(spec=Model)
 
         # Create agent via factory
         factory_agent = AgentFactory.create_agent("planner", mock_model)
@@ -205,7 +206,7 @@ class TestConvenienceFunctions:
 
     def test_create_agent_function(self):
         """Test create_agent convenience function."""
-        mock_model = MagicMock()
+        mock_model = MagicMock(spec=Model)
 
         agent = create_agent("planner", mock_model)
 
@@ -215,7 +216,7 @@ class TestConvenienceFunctions:
 
     def test_create_all_agents_function(self):
         """Test create_all_agents convenience function."""
-        mock_model = MagicMock()
+        mock_model = MagicMock(spec=Model)
 
         agents = create_all_agents(mock_model)
 
@@ -228,7 +229,7 @@ class TestConvenienceFunctions:
 
     def test_convenience_functions_match_factory(self):
         """Test that convenience functions match factory behavior."""
-        mock_model = MagicMock()
+        mock_model = MagicMock(spec=Model)
 
         # Compare single agent creation
         factory_agent = AgentFactory.create_agent("analyzer", mock_model)

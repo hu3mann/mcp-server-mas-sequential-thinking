@@ -1,11 +1,63 @@
 """Simplified agent factory using composition and capability patterns."""
 
 from dataclasses import dataclass
+from textwrap import dedent
 from typing import Dict, List, Type
 from agno.agent import Agent
 from agno.models.base import Model
-from agno.tools.thinking import ThinkingTools
+from agno.tools import Toolkit
 from agno.tools.exa import ExaTools
+from agno.utils.log import log_debug, log_error
+
+
+class ThinkingTools(Toolkit):
+    """Keep the original private scratchpad contract on Agno 2.
+
+    A toolkit belongs to one specialist for its lifetime. Store thoughts here,
+    rather than in RunContext.session_state, which Agno 2 merges between team
+    members even when share_member_interactions is disabled.
+    """
+
+    def __init__(self, think=True, instructions=None, add_instructions=False, **kwargs):
+        self._thoughts = []
+        if instructions is None:
+            instructions = dedent("""\
+            ## Private scratchpad
+            Use think to record reasoning before acting or answering after a tool result.
+            Review the request's applicable rules, identify missing information, and
+            check that planned actions respect those rules. Recheck tool results
+            before relying on them.
+
+            Record intermediate ideas whenever they help you reason carefully.\
+            """)
+        super().__init__(
+            name="thinking_tools",
+            tools=[self.think] if think else [],
+            instructions=instructions,
+            add_instructions=add_instructions,
+            **kwargs,
+        )
+
+    def think(self, thought: str) -> str:
+        """Record a private scratchpad entry for this specialist.
+
+        This only records reasoning; it fetches no information and executes no
+        external action. Entries remain ordered for subsequent scratchpad calls.
+
+        Args:
+            thought: Text to append to the scratchpad.
+
+        Returns:
+            The specialist's accumulated scratchpad, including the new entry.
+        """
+        try:
+            log_debug(f"Thought: {thought}")
+            self._thoughts.append(thought)
+            thoughts = "\n".join(f"- {item}" for item in self._thoughts)
+            return dedent(f"Thoughts:\n                {thoughts}\n                ").strip()
+        except Exception as error:
+            log_error(f"Error recording thought: {error}")
+            return f"Error recording thought: {error}"
 
 
 @dataclass(frozen=True)
@@ -83,6 +135,11 @@ class AgentFactory:
         if "extra_instructions" in kwargs:
             instructions.extend(kwargs.pop("extra_instructions"))
 
+        # Agno 2 removed this display option; the existing disabled setting is
+        # equivalent to its default behavior. Other unsupported values fail.
+        if kwargs.get("show_tool_calls") is False:
+            kwargs.pop("show_tool_calls")
+
         return Agent(
             name=agent_type.title(),
             role=capability.role,
@@ -90,7 +147,7 @@ class AgentFactory:
             tools=capability.create_tools(),
             instructions=instructions,
             model=model,
-            add_datetime_to_instructions=True,
+            add_datetime_to_context=True,
             markdown=True,
             **kwargs,
         )
